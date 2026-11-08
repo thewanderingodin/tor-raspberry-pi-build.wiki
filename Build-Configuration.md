@@ -1,6 +1,7 @@
 <html>
 <body>
 <!--StartFragment--><html><head></head><body><h1><span>Build Configuration</span></h1><p><strong><span>tor-raspberry-pi-build</span></strong><span> supports configurable build settings through environment variables. These settings let users select a Tor source version, adjust compilation parallelism, and choose where source files and build artifacts are stored.</span></p><p><span>This guide covers the configuration options available in </span><code><span>build-tor.sh</span></code><span> as of </span><a href="https://github.com/thewanderingodin/tor-raspberry-pi-build/releases/tag/v1.0.1"><span>v1.0.1</span></a><span>.</span></p><div><hr></div><h2><span>1. Available Configuration Options</span></h2><p><span>The script supports three environment variables:</span></p>
+
 Variable | Default | Purpose
 -- | -- | --
 TOR_VERSION | 0.4.9.16 | Tor source version to download and compile
