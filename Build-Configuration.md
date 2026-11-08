@@ -1,26 +1,15 @@
-<html>
-<body>
-<!--StartFragment--><html><head></head><body><h1><span>Build Configuration</span></h1><p><strong><span>tor-raspberry-pi-build</span></strong><span> supports configurable build settings through environment variables. These settings let users select a Tor source version, adjust compilation parallelism, and choose where source files and build artifacts are stored.</span></p><p><span>This guide covers the configuration options available in </span><code><span>build-tor.sh</span></code><span> as of </span><a href="https://github.com/thewanderingodin/tor-raspberry-pi-build/releases/tag/v1.0.1"><span>v1.0.1</span></a><span>.</span></p><div><hr></div><h2><span>1. Available Configuration Options</span></h2><p><span>The script supports three environment variables:</span></p>
 
-Variable | Default | Purpose
--- | -- | --
-TOR_VERSION | 0.4.9.16 | Tor source version to download and compile
-JOBS | 2 | Number of parallel compilation jobs
-BUILD_DIR | $HOME/tor-build | Directory for source downloads and build artifacts
+# Build Configuration
 
-<p><span>The documented build completed successfully, including source verification and compilation.</span></p><p><span>A separate manual </span><code><span>make check</span></code><span> test run reported 32 passed, 2 skipped, and 0 failed.</span></p><p><span>Other configurations may work but have not been independently validated.</span></p><div><hr></div><h2><span>Related Documentation</span></h2><ul><li><p><a href="https://github.com/thewanderingodin/tor-raspberry-pi-build/wiki/Getting-Started"><span>Getting Started</span></a></p></li><li><p><a href="https://github.com/thewanderingodin/tor-raspberry-pi-build/wiki/Security-and-Verification"><span>Security and Verification</span></a></p></li><li><p><a href="https://github.com/thewanderingodin/tor-raspberry-pi-build/wiki/Testing-and-Validation"><span>Testing and Validation</span></a></p></li><li><p><a href="https://github.com/thewanderingodin/tor-raspberry-pi-build/wiki/Troubleshooting"><span>Troubleshooting</span></a></p></li></ul><div><hr></div><p><strong><span>Configuration principle:</span></strong><span> Choose the correct source version, match compilation settings to available hardware resources, and keep build artifacts separate from your installed Tor service.</span></p><p><a href="https://github.com/thewanderingodin/tor-raspberry-pi-build/wiki"><span>Return to Wiki Home</span></a></p></body></html><!--EndFragment-->
-</body>
-</html># Build Configuration
+**tor-raspberry-pi-build** supports configurable build settings through environment variables. These settings allow users to select a Tor source version, adjust compilation parallelism, and choose where source files and build artifacts are stored.
 
-**tor-raspberry-pi-build** supports configurable build settings through environment variables. These settings let users select a Tor source version, adjust compilation parallelism, and choose where source files and build artifacts are stored.
-
-This guide covers the configuration options available in `build-tor.sh` as of [[v1.0.1](https://github.com/thewanderingodin/tor-raspberry-pi-build/releases/tag/v1.0.1)](https://github.com/thewanderingodin/tor-raspberry-pi-build/releases/tag/v1.0.1).
+**Applicable release:** [v1.0.1](https://github.com/thewanderingodin/tor-raspberry-pi-build/releases/tag/v1.0.1)
 
 ---
 
 ## 1. Available Configuration Options
 
-The script supports three environment variables:
+The script supports three optional environment variables:
 
 | Variable | Default | Purpose |
 |---|---|---|
@@ -28,15 +17,13 @@ The script supports three environment variables:
 | `JOBS` | `2` | Number of parallel compilation jobs |
 | `BUILD_DIR` | `$HOME/tor-build` | Directory for source downloads and build artifacts |
 
-All three settings are optional. If none are specified, the script uses its built-in defaults.
-
-The settings can be changed without modifying the script itself.
+If no values are provided, the script uses its built-in defaults. These settings can be changed without modifying `build-tor.sh`.
 
 ---
 
 ## 2. Selecting a Tor Version
 
-The `TOR_VERSION` variable determines which Tor source release the script downloads and compiles.
+The `TOR_VERSION` variable determines which Tor source release is downloaded and compiled.
 
 ### Default Version
 
@@ -54,17 +41,17 @@ TOR_VERSION=0.4.9.16 ./build-tor.sh
 
 Replace `0.4.9.16` with the official Tor source version you want to build.
 
-The selected version must be available from the [[official Tor source distribution](https://dist.torproject.org/)](https://dist.torproject.org/), together with its corresponding checksum and signature files.
+The selected version must be available from the [official Tor source distribution](https://dist.torproject.org/), along with its checksum and detached signature files.
 
 ### Important Considerations
 
 - Prefer officially supported Tor releases.
-- Review the release notes before selecting a different version.
-- Confirm the release files are available.
-- Do not bypass signature or checksum verification to build an unavailable or unverifiable version.
-- A successful build does not automatically upgrade your installed Tor service.
+- Review release notes before selecting a different version.
+- Confirm the requested source files are available.
+- Do not bypass signature or checksum verification.
+- A successful build does not automatically upgrade the installed Tor service.
 
-For more information about source authentication, see [[Security and Verification](https://github.com/thewanderingodin/tor-raspberry-pi-build/wiki/Security-and-Verification)](https://github.com/thewanderingodin/tor-raspberry-pi-build/wiki/Security-and-Verification).
+For details about source authentication, see [Security and Verification](https://github.com/thewanderingodin/tor-raspberry-pi-build/wiki/Security-and-Verification).
 
 ---
 
@@ -72,11 +59,7 @@ For more information about source authentication, see [[Security and Verificatio
 
 The `JOBS` variable controls the number of parallel compilation jobs.
 
-The default is:
-
-```bash
-JOBS=2 ./build-tor.sh
-```
+The default is `2`.
 
 ### Single-Job Build
 
@@ -86,28 +69,36 @@ JOBS=1 ./build-tor.sh
 
 This reduces simultaneous compilation activity and may help on memory-constrained devices.
 
+### Two-Job Build
+
+```bash
+JOBS=2 ./build-tor.sh
+```
+
+This configuration was successfully tested on the Raspberry Pi 2 Model B Rev 1.1.
+
 ### Four-Job Build
 
 ```bash
 JOBS=4 ./build-tor.sh
 ```
 
-This allows more compilation jobs to run concurrently.
+This allows additional compilation jobs to run concurrently.
 
-Increasing the number of jobs may improve build speed on capable hardware, but it can also increase memory pressure.
+Higher parallelism may improve build speed on capable hardware but can also increase memory usage.
 
 ### Suggested Starting Points
 
 | Hardware | Suggested `JOBS` | Validation Status |
-|---|---:|---|
-| Raspberry Pi 2 Model B | 2 | Successfully tested |
-| Raspberry Pi 3 | 2 | Not independently tested |
-| Raspberry Pi 4 | 2 or 4 | Not independently tested |
-| Raspberry Pi 5 | 4 | Not independently tested |
+|---|---|---|
+| Raspberry Pi 2 Model B | `2` | Successfully tested |
+| Raspberry Pi 3 | `2` | Not independently tested |
+| Raspberry Pi 4 | `2` or `4` | Not independently tested |
+| Raspberry Pi 5 | `4` | Not independently tested |
 
 These values are starting recommendations, not benchmark results.
 
-Available memory, operating system configuration, background services, and other workloads may affect the appropriate setting.
+Available memory, operating system configuration, and background services may affect the appropriate setting.
 
 ### Check Available Memory
 
@@ -117,25 +108,25 @@ free -h
 
 ### Monitor Compilation
 
-In a separate terminal, you can use:
+In a separate terminal:
 
 ```bash
 top
 ```
 
-If compilation fails due to memory pressure, retry with:
+If compilation fails because of memory pressure, retry with:
 
 ```bash
 JOBS=1 ./build-tor.sh
 ```
 
-**Recommendation:** On Raspberry Pi systems running other services, prioritize system stability over maximum compilation speed.
+**Recommendation:** On Raspberry Pi systems running other services, prioritize stability over maximum compilation speed.
 
 ---
 
 ## 4. Configuring the Build Directory
 
-The `BUILD_DIR` variable determines where the script stores downloaded source files and build output.
+The `BUILD_DIR` variable determines where the script stores downloaded source files and build artifacts.
 
 ### Default Directory
 
@@ -143,7 +134,7 @@ The `BUILD_DIR` variable determines where the script stores downloaded source fi
 $HOME/tor-build
 ```
 
-For example, if the current user's home directory is `/home/pi`, the default build directory is:
+For example, if the current user's home directory is `/home/pi`, the default directory is:
 
 ```text
 /home/pi/tor-build
@@ -155,23 +146,21 @@ For example, if the current user's home directory is `/home/pi`, the default bui
 BUILD_DIR="$HOME/custom-tor-build" ./build-tor.sh
 ```
 
-You can also specify a location on a mounted storage device:
+### External Storage
 
 ```bash
 BUILD_DIR="/mnt/storage/tor-build" ./build-tor.sh
 ```
 
-Ensure the destination exists or can be created and that your user account has appropriate permissions.
+Ensure the destination is accessible and that your user account has appropriate permissions.
 
 ### Important Directory Behavior
 
-The script uses the configured directory as its build workspace.
-
-During a build, it may:
+The script may perform the following operations inside the configured build workspace:
 
 - Download source archives and verification files.
-- Extract source files.
-- Remove a previously extracted source directory for the selected Tor version.
+- Extract Tor source code.
+- Remove a previously extracted source directory for the selected version.
 - Generate compiled binaries and intermediate build files.
 
 **Do not use a directory containing unrelated or irreplaceable files.**
@@ -182,9 +171,9 @@ A dedicated build directory is recommended.
 
 ## 5. Combining Configuration Options
 
-Environment variables can be specified together.
+Multiple environment variables can be specified in the same command.
 
-### Example: Conservative Build
+### Conservative Build
 
 ```bash
 TOR_VERSION=0.4.9.16 JOBS=1 ./build-tor.sh
@@ -192,7 +181,7 @@ TOR_VERSION=0.4.9.16 JOBS=1 ./build-tor.sh
 
 This selects Tor `0.4.9.16` and limits compilation to one parallel job.
 
-### Example: Custom Build Location
+### Custom Build Configuration
 
 ```bash
 TOR_VERSION=0.4.9.16 \
@@ -201,7 +190,7 @@ BUILD_DIR="$HOME/tor-build-custom" \
 ./build-tor.sh
 ```
 
-### Example: External Storage
+### Build Using External Storage
 
 ```bash
 TOR_VERSION=0.4.9.16 \
@@ -210,9 +199,9 @@ BUILD_DIR="/mnt/storage/tor-build" \
 ./build-tor.sh
 ```
 
-This configuration can be useful when local storage is limited.
+External storage may be useful when local disk space is limited.
 
-External storage performance and reliability may affect build times.
+Storage performance and reliability can affect build times.
 
 ---
 
@@ -224,17 +213,17 @@ After a successful default build, the compiled Tor binary should be located at:
 ~/tor-build/tor-0.4.9.16/src/app/tor
 ```
 
-Verify the binary version:
+### Verify the Binary Version
 
 ```bash
 "$HOME/tor-build/tor-0.4.9.16/src/app/tor" --version
 ```
 
-For a custom build directory, replace `$HOME/tor-build` with your selected location.
+The reported version should match the version selected for compilation.
 
-### Example: Custom Directory
+### Custom Directory Example
 
-If you used:
+If you built using:
 
 ```bash
 BUILD_DIR="$HOME/custom-tor-build" ./build-tor.sh
@@ -246,25 +235,30 @@ The expected binary location would be:
 ~/custom-tor-build/tor-0.4.9.16/src/app/tor
 ```
 
-The build script checks the compiled binary's version before reporting success.
-
 ### Build Artifacts Are Not Installed Binaries
 
 The compiled executable remains in the build directory.
 
-The script does not automatically replace the system's installed Tor executable or restart the Tor service.
+The script does not automatically:
+
+- Replace the system's installed Tor executable.
+- Modify Tor configuration files.
+- Restart or stop the Tor service.
+- Change existing relay identity keys.
 
 Manual deployment is a separate operation.
+
+For deployment instructions, see [Upgrading an Existing Relay](https://github.com/thewanderingodin/tor-raspberry-pi-build/wiki/Upgrading-an-Existing-Relay).
 
 ---
 
 ## 7. Configuration and Existing Tor Relays
 
-The build script is designed to keep compilation separate from deployment.
+The build script separates compilation from deployment.
 
-Changing `TOR_VERSION`, `JOBS`, or `BUILD_DIR` does not instruct the script to install the compiled binary or modify an existing Tor relay.
+Changing `TOR_VERSION`, `JOBS`, or `BUILD_DIR` does not instruct the script to install the compiled binary or modify an existing relay.
 
-However, the script does install required build dependencies using `sudo`, which may change system packages.
+However, the script installs required build dependencies using `sudo`, which may change system packages.
 
 Users operating production relays should consider available CPU, memory, disk space, and background workloads before starting a build.
 
@@ -275,9 +269,7 @@ Users operating production relays should consider available CPU, memory, disk sp
 - Start with conservative parallelism on older hardware.
 - Verify available disk space before compiling.
 - Run the Tor test suite before considering deployment.
-- Preserve backups of existing Tor configuration and relay identity material before any manual upgrade.
-
-For deployment planning, see [[Upgrading an Existing Relay](https://github.com/thewanderingodin/tor-raspberry-pi-build/wiki/Upgrading-an-Existing-Relay)](https://github.com/thewanderingodin/tor-raspberry-pi-build/wiki/Upgrading-an-Existing-Relay).
+- Preserve backups of existing configuration and relay identity material before any manual upgrade.
 
 ---
 
@@ -285,11 +277,11 @@ For deployment planning, see [[Upgrading an Existing Relay](https://github.com/t
 
 ### Compilation Is Slow
 
-Tor compilation can take considerable time on older Raspberry Pi hardware.
+Compilation may take considerable time on older Raspberry Pi hardware.
 
-Increasing `JOBS` may improve performance if sufficient memory and CPU resources are available.
+Increasing `JOBS` may improve performance when sufficient memory and CPU resources are available.
 
-### Compilation Fails or the System Runs Out of Memory
+### Compilation Fails or Memory Is Exhausted
 
 Retry with:
 
@@ -297,7 +289,7 @@ Retry with:
 JOBS=1 ./build-tor.sh
 ```
 
-Also check whether other applications are consuming significant resources.
+Also check whether other applications are consuming significant system resources.
 
 ### Permission Denied in the Build Directory
 
@@ -313,11 +305,11 @@ Run the build as a normal user, not as root.
 
 ### Source Version Cannot Be Downloaded
 
-Verify that the selected version exists at:
+Verify that the requested version exists at:
 
 https://dist.torproject.org/
 
-The source archive, checksum file, and detached signature must be available for the requested release.
+The source archive, checksum file, and detached signature must be available.
 
 ### Insufficient Disk Space
 
@@ -329,26 +321,32 @@ df -h
 
 Consider using a dedicated build directory on a filesystem with more available capacity.
 
-For additional diagnostics, see [[Troubleshooting](https://github.com/thewanderingodin/tor-raspberry-pi-build/wiki/Troubleshooting)](https://github.com/thewanderingodin/tor-raspberry-pi-build/wiki/Troubleshooting).
+For additional diagnostics, see [Troubleshooting](https://github.com/thewanderingodin/tor-raspberry-pi-build/wiki/Troubleshooting).
 
 ---
 
 ## 9. Tested Configuration
 
-The following configuration was successfully validated on November 8, 2026:
+The following configuration was successfully validated on November 8, 2026.
 
 | Setting | Tested Value |
 |---|---|
 | Hardware | Raspberry Pi 2 Model B Rev 1.1 |
 | Operating System | Raspbian GNU/Linux 12 (Bookworm) |
 | Architecture | ARMv7 (armhf) |
-| Tor Version | 0.4.9.16 |
-| Parallel Build Jobs | 2 |
+| Tor Version | `0.4.9.16` |
+| Parallel Build Jobs | `2` |
 | Build Directory | `$HOME/tor-build` |
 
 The documented build completed successfully, including source verification and compilation.
 
-A separate manual `make check` test run reported 32 passed, 2 skipped, and 0 failed.
+A separate manual `make check` test run reported:
+
+| Result | Count |
+|---|---:|
+| Passed | 32 |
+| Skipped | 2 |
+| Failed | 0 |
 
 Other configurations may work but have not been independently validated.
 
@@ -356,13 +354,14 @@ Other configurations may work but have not been independently validated.
 
 ## Related Documentation
 
-- [[Getting Started](https://github.com/thewanderingodin/tor-raspberry-pi-build/wiki/Getting-Started)](https://github.com/thewanderingodin/tor-raspberry-pi-build/wiki/Getting-Started)
-- [[Security and Verification](https://github.com/thewanderingodin/tor-raspberry-pi-build/wiki/Security-and-Verification)](https://github.com/thewanderingodin/tor-raspberry-pi-build/wiki/Security-and-Verification)
-- [[Testing and Validation](https://github.com/thewanderingodin/tor-raspberry-pi-build/wiki/Testing-and-Validation)](https://github.com/thewanderingodin/tor-raspberry-pi-build/wiki/Testing-and-Validation)
-- [[Troubleshooting](https://github.com/thewanderingodin/tor-raspberry-pi-build/wiki/Troubleshooting)](https://github.com/thewanderingodin/tor-raspberry-pi-build/wiki/Troubleshooting)
+- [Getting Started](https://github.com/thewanderingodin/tor-raspberry-pi-build/wiki/Getting-Started)
+- [Security and Verification](https://github.com/thewanderingodin/tor-raspberry-pi-build/wiki/Security-and-Verification)
+- [Testing and Validation](https://github.com/thewanderingodin/tor-raspberry-pi-build/wiki/Testing-and-Validation)
+- [Upgrading an Existing Relay](https://github.com/thewanderingodin/tor-raspberry-pi-build/wiki/Upgrading-an-Existing-Relay)
+- [Troubleshooting](https://github.com/thewanderingodin/tor-raspberry-pi-build/wiki/Troubleshooting)
 
 ---
 
 **Configuration principle:** Choose the correct source version, match compilation settings to available hardware resources, and keep build artifacts separate from your installed Tor service.
 
-[[Return to Wiki Home](https://github.com/thewanderingodin/tor-raspberry-pi-build/wiki)](https://github.com/thewanderingodin/tor-raspberry-pi-build/wiki)
+[Return to Wiki Home](https://github.com/thewanderingodin/tor-raspberry-pi-build/wiki)
