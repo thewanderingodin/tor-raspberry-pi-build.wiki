@@ -1,24 +1,11 @@
-<html>
-<body>
-<!--StartFragment--><html><head></head><body><h1><span>Getting Started</span></h1><p><span>This guide walks you through downloading, verifying, and compiling Tor from source on a Raspberry Pi using </span><strong><span>tor-raspberry-pi-build</span></strong><span>.</span></p><p><span>The project is designed for users who want to build Tor from official source releases without automatically replacing an existing installation or interrupting a running Tor relay.</span></p><p><strong><span>Current project release:</span></strong><span> </span><a href="https://github.com/thewanderingodin/tor-raspberry-pi-build/releases/tag/v1.0.1"><span>v1.0.1</span></a></p><div><hr></div><h2><span>1. Before You Begin</span></h2><h3><span>Prerequisites</span></h3><p><span>You will need:</span></p><ul><li><p><span>A Raspberry Pi running Raspberry Pi OS or a compatible Debian-based Linux distribution.</span></p></li><li><p><span>An active internet connection.</span></p></li><li><p><span>A standard user account with </span><code><span>sudo</span></code><span> privileges.</span></p></li><li><p><span>Sufficient available storage for downloaded source files, dependencies, and compilation.</span></p></li><li><p><span>Adequate available memory for compilation.</span></p></li><li><p><span>Git installed, if cloning the repository.</span></p></li></ul><h3><span>Tested Environment</span></h3><p><span>The project was initially validated using:</span></p>
-Component | Configuration
--- | --
-Hardware | Raspberry Pi 2 Model B Rev 1.1
-Operating System | Raspbian GNU/Linux 12 (Bookworm)
-Architecture | ARMv7 (armhf)
-Tor Version | 0.4.9.16
-Parallel Build Jobs | 2
-Validation Date | November 8, 2026
 
-<h3><span>Default Configuration</span></h3><p><span>For the tested Raspberry Pi 2, the default settings are appropriate:</span></p><pre><code><span>./build-tor.sh</span></code></pre><h3><span>Change the Tor Version</span></h3><p><span>To compile a different official Tor source version:</span></p><pre><code><span>TOR_VERSION=0.4.9.16 ./build-tor.sh</span></code></pre><p><span>Replace the version number with the desired official release.</span></p><p><strong><span>Important:</span></strong><span> Confirm that the selected version is officially available and that its signed checksum files are accessible.</span></p><h3><span>Change Parallel Build Jobs</span></h3><p><span>For a conservative build:</span></p><pre><code><span>JOBS=1 ./build-tor.sh</span></code></pre><p><span>For four parallel jobs:</span></p><pre><code><span>JOBS=4 ./build-tor.sh</span></code></pre><p><span>Higher parallelism may improve compilation speed on capable hardware but increases resource usage.</span></p><p><span>For older Raspberry Pi models, start with </span><code><span>JOBS=2</span></code><span> or reduce to </span><code><span>JOBS=1</span></code><span> if memory becomes a problem.</span></p><h3><span>Change the Build Directory</span></h3><pre><code><span>BUILD_DIR="$HOME/custom-tor-build" ./build-tor.sh</span></code></pre><p><span>The specified directory will contain downloaded source files and build output.</span></p><div><hr></div><h2><span>5. Run the Build</span></h2><p><span>Make the script executable:</span></p><pre><code><span>chmod +x build-tor.sh</span></code></pre><p><span>Run it:</span></p><pre><code><span>./build-tor.sh</span></code></pre><p><strong><span>Do not run the script using </span></strong><code><strong><span>sudo ./build-tor.sh</span></strong></code><strong><span>.</span></strong></p><p><span>The script is designed to run as a normal user and invokes </span><code><span>sudo</span></code><span> only when installing required dependencies.</span></p><h3><span>What Happens During the Build?</span></h3><p><span>The script performs the following operations:</span></p><ol start="1"><li><p><span>Checks that it is not running as root.</span></p></li><li><p><span>Validates the parallel build job setting.</span></p></li><li><p><span>Installs required build dependencies.</span></p></li><li><p><span>Creates and enters the build directory.</span></p></li><li><p><span>Downloads the selected Tor source archive.</span></p></li><li><p><span>Downloads its SHA-256 checksum file and detached OpenPGP signature.</span></p></li><li><p><span>Retrieves approved Tor release-signing keys.</span></p></li><li><p><span>Verifies the checksum file's OpenPGP signature against approved fingerprints.</span></p></li><li><p><span>Verifies the source archive's SHA-256 checksum.</span></p></li><li><p><span>Extracts the verified source archive.</span></p></li><li><p><span>Configures and compiles Tor.</span></p></li><li><p><span>Checks that the compiled binary exists and reports the expected version.</span></p></li></ol><p><span>The script stops if required validation or compilation steps fail.</span></p><h3><span>Build Dependencies</span></h3><p><span>The script installs the following packages:</span></p><pre><code><span>gnupg build-essential pkg-config libevent-dev libssl-dev zlib1g-dev liblzma-dev libzstd-dev libcap-dev wget ca-certificates</span></code></pre><p><span>These packages provide the tools and development libraries required by the build process.</span></p><div><hr></div><h2><span>6. Understand Source Verification</span></h2><p><span>Source verification is a core security feature of this project.</span></p><h3><span>OpenPGP Signature Verification</span></h3><p><span>The script downloads the detached signature for the Tor source archive's checksum file.</span></p><p><span>It retrieves approved release-signing keys and verifies that the signature matches an explicitly approved Tor signing-key fingerprint.</span></p><p><span>A successful verification establishes that the checksum file was signed by an approved key.</span></p><h3><span>SHA-256 Verification</span></h3><p><span>After authenticating the checksum file, the script checks the downloaded source archive against its expected SHA-256 digest.</span></p><p><span>If the archive does not match, the build stops.</span></p><h3><span>Why Both Checks Matter</span></h3><p><span>OpenPGP authentication helps establish the origin of the checksum file.</span></p><p><span>SHA-256 verification establishes that the downloaded source archive matches the authenticated checksum.</span></p><p><span>Together, these checks protect against unauthorized or corrupted source archives, subject to the security of the approved signing keys and verification environment.</span></p><p><span>For additional details, see </span><a href="app://-/Security-and-Verification"><span>Security and Verification</span></a><span>.</span></p><div><hr></div><h2><span>7. Locate the Compiled Tor Binary</span></h2><p><span>After a successful default build, the compiled binary should be located at:</span></p><pre><code><span>~/tor-build/tor-0.4.9.16/src/app/tor</span></code></pre><p><span>Confirm that the binary exists:</span></p><pre><code><span>ls -lh "$HOME/tor-build/tor-0.4.9.16/src/app/tor"</span></code></pre><p><span>Check its version:</span></p><pre><code><span>"$HOME/tor-build/tor-0.4.9.16/src/app/tor" --version</span></code></pre><p><span>The reported version should match the source version you selected</span></p></body></html><!--EndFragment-->
-</body>
-</html># Getting Started
+# Getting Started
 
 This guide walks you through downloading, verifying, and compiling Tor from source on a Raspberry Pi using **tor-raspberry-pi-build**.
 
 The project is designed for users who want to build Tor from official source releases without automatically replacing an existing installation or interrupting a running Tor relay.
 
-**Current project release:** [[v1.0.1](https://github.com/thewanderingodin/tor-raspberry-pi-build/releases/tag/v1.0.1)](https://github.com/thewanderingodin/tor-raspberry-pi-build/releases/tag/v1.0.1)
+**Current project release:** [v1.0.1](https://github.com/thewanderingodin/tor-raspberry-pi-build/releases/tag/v1.0.1)
 
 ---
 
@@ -44,8 +31,8 @@ The project was initially validated using:
 | Hardware | Raspberry Pi 2 Model B Rev 1.1 |
 | Operating System | Raspbian GNU/Linux 12 (Bookworm) |
 | Architecture | ARMv7 (armhf) |
-| Tor Version | 0.4.9.16 |
-| Parallel Build Jobs | 2 |
+| Tor Version | `0.4.9.16` |
+| Parallel Build Jobs | `2` |
 | Validation Date | November 8, 2026 |
 
 **Note:** Other Raspberry Pi models and operating systems may work, but have not been independently validated.
@@ -171,7 +158,7 @@ You should understand what a script does before executing it, particularly when 
 
 ## 4. Configure the Build
 
-The script supports three environment variables.
+The script supports three optional environment variables.
 
 | Variable | Default | Description |
 |---|---|---|
@@ -189,7 +176,7 @@ For the tested Raspberry Pi 2, the default settings are appropriate:
 
 ### Change the Tor Version
 
-To compile a different official Tor source version:
+To specify a Tor source version:
 
 ```bash
 TOR_VERSION=0.4.9.16 ./build-tor.sh
@@ -224,6 +211,8 @@ BUILD_DIR="$HOME/custom-tor-build" ./build-tor.sh
 ```
 
 The specified directory will contain downloaded source files and build output.
+
+For additional configuration examples, see [Build Configuration](https://github.com/thewanderingodin/tor-raspberry-pi-build/wiki/Build-Configuration).
 
 ---
 
@@ -268,8 +257,18 @@ The script stops if required validation or compilation steps fail.
 
 The script installs the following packages:
 
-```bash
-gnupg build-essential pkg-config libevent-dev libssl-dev zlib1g-dev liblzma-dev libzstd-dev libcap-dev wget ca-certificates
+```text
+gnupg
+build-essential
+pkg-config
+libevent-dev
+libssl-dev
+zlib1g-dev
+liblzma-dev
+libzstd-dev
+libcap-dev
+wget
+ca-certificates
 ```
 
 These packages provide the tools and development libraries required by the build process.
@@ -284,9 +283,7 @@ Source verification is a core security feature of this project.
 
 The script downloads the detached signature for the Tor source archive's checksum file.
 
-It retrieves approved release-signing keys and verifies that the signature matches an explicitly approved Tor signing-key fingerprint.
-
-A successful verification establishes that the checksum file was signed by an approved key.
+It retrieves approved release-signing keys and checks that the signature matches an explicitly approved Tor signing-key fingerprint.
 
 ### SHA-256 Verification
 
@@ -300,9 +297,9 @@ OpenPGP authentication helps establish the origin of the checksum file.
 
 SHA-256 verification establishes that the downloaded source archive matches the authenticated checksum.
 
-Together, these checks protect against unauthorized or corrupted source archives, subject to the security of the approved signing keys and verification environment.
+Together, these checks reduce the risk of building corrupted or unauthorized source archives, subject to the security of the approved signing keys and verification environment.
 
-For additional details, see [[Security and Verification](app://-/Security-and-Verification)](Security-and-Verification).
+For additional details and implementation limitations, see [Security and Verification](https://github.com/thewanderingodin/tor-raspberry-pi-build/wiki/Security-and-Verification).
 
 ---
 
@@ -342,4 +339,174 @@ For example:
 which tor
 ```
 
-This command shows the
+This command shows the Tor executable resolved through your system's `PATH`, which may be different from the newly compiled binary.
+
+---
+
+## 8. Run the Tor Test Suite
+
+The build script verifies compilation and the resulting binary version, but does not automatically execute Tor's full test suite.
+
+To run the tests manually:
+
+```bash
+cd "$HOME/tor-build/tor-0.4.9.16"
+make check
+```
+
+The tests may take additional time on older Raspberry Pi hardware.
+
+### Previously Validated Results
+
+On November 8, 2026, the documented test run on Raspberry Pi 2 produced:
+
+| Result | Count |
+|---|---:|
+| Passed | 32 |
+| Skipped | 2 |
+| Failed | 0 |
+
+These results apply to the documented test environment and should not be assumed for other hardware or Tor versions.
+
+If tests fail, investigate the failures before considering deployment.
+
+For additional guidance, see [Testing and Validation](https://github.com/thewanderingodin/tor-raspberry-pi-build/wiki/Testing-and-Validation).
+
+---
+
+## 9. What to Do After a Successful Build
+
+Once the build completes, you have a compiled Tor binary that has passed the script's source verification and binary version checks.
+
+You can now:
+
+- Inspect the compiled binary.
+- Run the Tor test suite.
+- Review Tor release notes.
+- Compare the compiled version against your installed version.
+- Plan a manual upgrade if appropriate.
+
+### Already Running a Tor Relay?
+
+If you operate an existing Tor relay, do not replace the installed binary without preparing a backup and rollback plan.
+
+Preserving relay identity is particularly important.
+
+See:
+
+- [Upgrading an Existing Relay](https://github.com/thewanderingodin/tor-raspberry-pi-build/wiki/Upgrading-an-Existing-Relay)
+- [Rollback and Recovery](https://github.com/thewanderingodin/tor-raspberry-pi-build/wiki/Rollback-and-Recovery)
+
+The documented upgrade and rollback procedures have not yet been independently validated end to end.
+
+---
+
+## 10. Common Problems
+
+### Permission Denied
+
+If you receive a permission error when starting the script:
+
+```bash
+chmod +x build-tor.sh
+```
+
+Then run:
+
+```bash
+./build-tor.sh
+```
+
+### Script Refuses to Run as Root
+
+The script intentionally prevents execution as root.
+
+Run it from a normal user account with `sudo` privileges.
+
+### Compilation Fails Due to Memory Pressure
+
+Reduce parallel compilation:
+
+```bash
+JOBS=1 ./build-tor.sh
+```
+
+If problems persist, inspect available memory, system logs, and build output.
+
+### OpenPGP Signature Verification Fails
+
+Possible causes include:
+
+- Signing keys could not be retrieved.
+- Network or keyserver connectivity problems.
+- The release was signed using a key not included in the approved fingerprint list.
+- A missing, corrupted, or invalid signature.
+
+Do not bypass signature verification to force a successful build.
+
+Investigate the cause and confirm official Tor signing-key information before proceeding.
+
+### SHA-256 Verification Fails
+
+A checksum mismatch indicates that the downloaded archive does not match the authenticated checksum.
+
+Do not compile or deploy an archive that fails this check.
+
+### Download Fails
+
+Check connectivity:
+
+```bash
+ping -c 4 dist.torproject.org
+```
+
+Verify that the requested source version and corresponding verification files exist on the official distribution server.
+
+For more help, see [Troubleshooting](https://github.com/thewanderingodin/tor-raspberry-pi-build/wiki/Troubleshooting).
+
+---
+
+## 11. Updating the Project
+
+To retrieve the latest repository changes from `main`:
+
+```bash
+cd ~/tor-raspberry-pi-build
+git pull
+```
+
+This assumes you cloned the repository into your home directory.
+
+**Note:** The `main` branch may contain changes newer than the latest published release.
+
+For a specific, versioned baseline, use the project's published GitHub releases and review their release notes.
+
+Updating the project repository does not automatically upgrade your installed Tor binary.
+
+---
+
+## 12. Next Steps
+
+Now that you understand the build process, continue with these guides:
+
+- [Build Configuration](https://github.com/thewanderingodin/tor-raspberry-pi-build/wiki/Build-Configuration): Customize versions, directories, and compilation settings.
+- [Security and Verification](https://github.com/thewanderingodin/tor-raspberry-pi-build/wiki/Security-and-Verification): Understand OpenPGP authentication and checksum verification.
+- [Testing and Validation](https://github.com/thewanderingodin/tor-raspberry-pi-build/wiki/Testing-and-Validation): Validate compiled Tor binaries.
+- [Upgrading an Existing Relay](https://github.com/thewanderingodin/tor-raspberry-pi-build/wiki/Upgrading-an-Existing-Relay): Prepare for manual deployment.
+- [Troubleshooting](https://github.com/thewanderingodin/tor-raspberry-pi-build/wiki/Troubleshooting): Diagnose common build failures.
+
+---
+
+## Additional Resources
+
+- [Project Repository](https://github.com/thewanderingodin/tor-raspberry-pi-build)
+- [Project Releases](https://github.com/thewanderingodin/tor-raspberry-pi-build/releases)
+- [Report an Issue](https://github.com/thewanderingodin/tor-raspberry-pi-build/issues)
+- [Official Tor Project](https://www.torproject.org/)
+- [Official Tor Source Distribution](https://dist.torproject.org/)
+
+---
+
+**Remember:** A successful build does not automatically mean a safe deployment. Verify your results, preserve your relay identity, and maintain a recovery plan.
+
+[Return to Wiki Home](https://github.com/thewanderingodin/tor-raspberry-pi-build/wiki)
